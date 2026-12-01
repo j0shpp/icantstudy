@@ -1,4 +1,4 @@
-// End-to-end smoke test for icantstudy_link_assignment_breaker.html in real Chrome.
+// End-to-end smoke test for index.html in real Chrome.
 // Run: node test-breaker.mjs   (requires Chrome at the path below)
 import puppeteer from 'puppeteer-core';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { Document, Packer, Paragraph, TextRun } from 'docx';
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const PAGE = pathToFileURL(fileURLToPath(new URL('icantstudy_link_assignment_breaker.html', import.meta.url))).href;
+const PAGE = pathToFileURL(fileURLToPath(new URL('index.html', import.meta.url))).href;
 const results = [];
 const ok = (name, cond, extra = '') => {
   results.push({ name, pass: !!cond, extra });

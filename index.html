@@ -1311,15 +1311,17 @@ Requirements:
       document.getElementById('metric-crunch').textContent = `${formatShortDate(heaviestPhase.startDate)} – ${formatShortDate(heaviestPhase.endDate)}`;
       document.getElementById('metric-crunch-sub').textContent = heaviestPhase.name.replace(/^Phase \d+:\s*/, '');
 
-      // Peak stress calculation
-      const cramPenalty = state.pace === 'zero' ? 1.4 : state.pace === 'busy' ? 1.1 : 0.8;
-      const peakStress = Math.min(9.9, Math.round((heaviestPhase.difficultyScore + cramPenalty) * 10) / 10);
+      // Daily budget per pace (matches the pace button copy)
+      const dailyCap = { steady: 2, busy: 3, zero: 2.5 }[state.pace];
+      const neededPerDay = Math.round((plan.totalHours / totalDays) * 10) / 10;
+
+      // Peak stress: mostly load (needed h/day vs budget, saturating at 1.5x), plus how hard the toughest phase is
+      const load = Math.min(neededPerDay / dailyCap, 1.5);
+      const peakStress = Math.max(1, Math.min(9.9, Math.round((1 + (7 * load) / 1.5 + (heaviestPhase.difficultyScore - 3) * 0.3) * 10) / 10));
       document.getElementById('metric-stress').textContent = `${peakStress}/10`;
-      document.getElementById('metric-stress-label').textContent = peakStress >= 8.5 ? 'Severe' : peakStress >= 7 ? 'High' : 'Moderate';
+      document.getElementById('metric-stress-label').textContent = peakStress >= 8.5 ? 'Severe' : peakStress >= 7 ? 'High' : peakStress >= 4 ? 'Moderate' : 'Low';
 
       // Capacity check: does the plan actually fit the chosen pace's daily budget?
-      const dailyCap = { steady: 3, busy: 2, zero: 2 }[state.pace];
-      const neededPerDay = Math.round((plan.totalHours / totalDays) * 10) / 10;
       const warn = document.getElementById('capacity-warning');
       if (neededPerDay > dailyCap) {
         warn.textContent = `⚠ This plan needs ~${neededPerDay}h/day over the remaining ${Math.ceil(totalDays)} days — more than "${state.pace}" pace realistically allows (~${dailyCap}h/day). Start earlier, drop to a C target, or scope down to core deliverables.`;
